@@ -1,6 +1,5 @@
 #pragma once
-class Sakuran:public IGameObject
-
+class Sakuran : public IGameObject
 {
 public:
 	Sakuran();
@@ -14,6 +13,8 @@ public:
 	int GetHp() const { return Sa_HP; }
 	Vector3 GetPosition() const { return m_pos; }
 	void Init(float minX, float maxX);
+	void InitSideMove(float minZ, float maxZ);
+
 private:
 	ModelRender m_modelRender;
 
@@ -23,5 +24,5 @@ private:
 	Vector3 m_pos;
 	const int plasPoint = 100;
 
+	bool m_isSideMove = false;
 };
-

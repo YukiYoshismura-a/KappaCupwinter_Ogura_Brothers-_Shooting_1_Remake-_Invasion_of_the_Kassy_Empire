@@ -1,24 +1,23 @@
-#include "stdafx.h"
+#include"stdafx.h"
 #include "Sakuran.h"
 #include "Noruto.h"
 #include "socreUI.h"
 #include "Norutodan.h"
-#include "gameover.h" // ★ ゲームオーバー検知用を追加！
+#include "gameover.h"
 
 Sakuran::Sakuran()
 {
-	// モデルの初期化
 	m_modelRender.Init("Assets/modelData/enemy/sakuran.tkm");
 
 	Sa_HP = 20;
 	m_attacktimer = 0.0f;
 	m_damageStopTime = 0.0f;
+	m_isSideMove = false;
 
 	float x = (float)(rand() % 446 - 223);
 	m_pos = Vector3{ x, 20.0f, 180.0f };
 	m_modelRender.SetPosition(m_pos);
 
-	// 向きの調整
 	Quaternion rot;
 	rot.SetRotationDegY(180.0f);
 	m_modelRender.SetRotation(rot);
@@ -32,18 +31,31 @@ Sakuran::~Sakuran()
 
 void Sakuran::Init(float minX, float maxX)
 {
-	// minX 〜 maxX の間でランダムなX座標を計算する（★ マイナスを正しく修正！）
+	m_isSideMove = false;
+
 	float range = maxX - minX;
 	float x = minX + (float)(rand() % (int)(range + 1));
 
-	m_pos = Vector3{ x, 20.0f, 180.0f }; // 一番上の奥のライン
+	m_pos = Vector3{ x, 20.0f, 180.0f };
+	m_modelRender.SetPosition(m_pos);
+	m_modelRender.Update();
+}
+
+void Sakuran::InitSideMove(float minZ, float maxZ)
+{
+	m_isSideMove = true;
+
+	float range = maxZ - minZ;
+	float z = minZ + (float)(rand() % (int)(range + 1));
+
+	// ScratchのY軸 ＝ K2EngineLowのZ軸
+	m_pos = Vector3{ 320.0f, 20.0f, z };
 	m_modelRender.SetPosition(m_pos);
 	m_modelRender.Update();
 }
 
 void Sakuran::Update()
 {
-	// ★ ゲームオーバー画面がすでに生成されていたら、自分を消して処理を抜ける
 	if (FindGO<gameover>("gameover") != nullptr)
 	{
 		DeleteGO(this);
@@ -52,25 +64,21 @@ void Sakuran::Update()
 
 	float deltaTime = g_gameTime->GetFrameDeltaTime();
 
-	// 攻撃クールダウンのタイマーを進める
 	if (m_attacktimer > 0.0f)
 	{
 		m_attacktimer -= deltaTime;
 	}
 
-	// ダメージ硬直（無敵・停止）のタイマーを進める
 	if (m_damageStopTime > 0.0f)
 	{
 		m_damageStopTime -= deltaTime;
 	}
 	else
 	{
-		// 硬直中でないときだけ Move() を呼ぶ！
 		Move();
 	}
 
-	// プレイヤーとの接触判定
-	Noruto* player = FindGO<Noruto>("Noruto"); // ★ 型名と変数名を正しく分離
+	Noruto* player = FindGO<Noruto>("Noruto");
 	if (player != nullptr)
 	{
 		Vector3 playerPos = player->GetPosition();
@@ -88,13 +96,13 @@ void Sakuran::Update()
 		}
 	}
 
-	// 消滅条件（体力 < 1 または 画面下端 Z < -173 を超えたら削除）
-	if (Sa_HP < 1 || m_pos.z < -173.0f)
+	bool isOutOfBounds = m_isSideMove ? (m_pos.x < -320.0f) : (m_pos.z < -173.0f);
+	if (Sa_HP < 1 || isOutOfBounds)
 	{
-		socreUI* ui = FindGO<socreUI>("socreUI"); // ★ 型名と変数名を正しく分離
+		socreUI* ui = FindGO<socreUI>("socreUI");
 		if (ui != nullptr)
 		{
-			ui->AddScore(plasPoint); // スコアを加算！
+			ui->AddScore(plasPoint);
 		}
 		DeleteGO(this);
 		return;
@@ -107,13 +115,19 @@ void Sakuran::Move()
 {
 	float deltaTime = g_gameTime->GetFrameDeltaTime();
 
-	// サクランはZ軸マイナス方向（手前）へまっすぐ進む
-	float fallSpeed = 80.0f;
-	m_pos.z -= fallSpeed * deltaTime;
+	if (m_isSideMove)
+	{
+		float sideSpeed = 120.0f;
+		m_pos.x -= sideSpeed * deltaTime;
+	}
+	else
+	{
+		float fallSpeed = 80.0f;
+		m_pos.z -= fallSpeed * deltaTime;
+	}
 
 	m_modelRender.SetPosition(m_pos);
 
-	// 向きの維持
 	Quaternion rot;
 	rot.SetRotationDegY(180.0f);
 	m_modelRender.SetRotation(rot);
@@ -121,16 +135,12 @@ void Sakuran::Move()
 
 void Sakuran::Damage(int pow)
 {
-	// 0.2秒の無敵・硬直時間中なら重複ダメージを受け付けない
 	if (m_damageStopTime > 0.0f)
 	{
 		return;
 	}
 
-	// HPを減らす
 	Sa_HP -= pow;
-
-	// 0.2秒間、移動を止めて硬直させる
 	m_damageStopTime = 0.2f;
 }
 

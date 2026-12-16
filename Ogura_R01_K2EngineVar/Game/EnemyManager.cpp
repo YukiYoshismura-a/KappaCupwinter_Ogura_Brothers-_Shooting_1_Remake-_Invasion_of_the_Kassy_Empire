@@ -6,7 +6,7 @@
 #include "socreUI.h"
 #include "PlayerHPGage.h"
 #include "H_1BossHPGage.h"
-#include "aclere.h" // ★ α版クリア画面用クラスをインクルード！
+#include "aclere.h" 
 #include"gameover.h"
 #include"Stage1.h"
 #include"Noruto.h"
@@ -422,48 +422,147 @@ void EnemyManager::Update()
 
 			NewGO<H_1BossHPGage>(0, "1h_hpGage");
 			m_spawnCount = 1;
-			m_Timer = 0.0f; // ★ ボス出現時のタイマーをリセット！
+			m_Timer = 0.0f;
 		}
 		else if (m_spawnCount == 1)
 		{
-			// ボスが存在している間はタイマーを回すか、あるいはボスが生きていた証拠を残す
 			if (boss != nullptr)
 			{
-				m_Timer += deltaTime; // 戦闘経過時間
+				m_Timer += deltaTime;
 			}
-			// ボスが消えたとき！
 			else
 			{
-				// ★【超重要】ボスが生まれてから「最低でも2秒以上戦闘した」あとに消えた場合のみ、撃破とみなす！
-				// （リトライ直後の誤爆なら、ボスが存在する暇もなく即座にここに来るのでタイマーが0のまま弾ける！）
-				if (m_Timer >= 2.0f)
-				{
-					if (FindGO<gameover>("gameover") == nullptr)
-					{
-						if (FindGO<aclere>("aclere") == nullptr)
-						{
-							if (auto stage1 = FindGO<Stage1>("Stage1")) { stage1->StopBGM(); DeleteGO(stage1); }
-							if (auto noruto = FindGO<Noruto>("Noruto")) { DeleteGO(noruto); }
-						
-							if (auto boss = FindGO<H_1Boss>("H_1Boss")) { DeleteGO(boss); }
-							if (auto bossGage = FindGO<H_1BossHPGage>("1h_hpGage")) { DeleteGO(bossGage); }
-							if (auto playerGage = FindGO<PlayerHPGage>("hpGage")) { DeleteGO(playerGage); }
-							if (auto scoreUi = FindGO<socreUI>("socreUI")) { DeleteGO(scoreUi); }
-							if (auto enemyMgr = FindGO<EnemyManager>("EnemyManager")) { DeleteGO(enemyMgr); }
-
-							// その上でクリア画面を生成する
-							NewGO<aclere>(0, "aclere");
-							
-						}
-					}
-				}
 
 				m_spawnCount = 0;
-				m_stageState = 28;
+				m_Timer = 0.0f;
+				m_stageState = 27;
 			}
 		}
 		break;
 	}
+	case 27: // 2秒待つ
+	{
+		m_Timer += deltaTime;
+		if (m_Timer >= 2.0f)
+		{
+			m_Timer = 0.0f;
+			m_spawnCount = 0;
+			m_stageState = 28;
+		}
+		break;
+	}
+
+	case 28: // サクラン1 を送る
+	{
+		Sakuran* sakuran = NewGO<Sakuran>(0, "Sakuran1");
+		sakuran->Init(-223.0f, 223.0f); // Z軸範囲
+
+		m_Timer = 0.0f;
+		m_spawnCount = 0;
+		m_stageState = 29;
+		break;
+	}
+
+	case 29: // ヨモギー1 を送って待つ（1回目）[cite: 3]
+	{
+		Yomogi* yomogi = FindGO<Yomogi>("Yomogi1");
+		if (yomogi == nullptr && m_spawnCount == 0)
+		{
+			Yomogi* newYomogi = NewGO<Yomogi>(0, "Yomogi1");
+			newYomogi->Init(-223.0f, 223.0f); // Z軸範囲
+			m_spawnCount = 1;
+		}
+		else if (m_spawnCount == 1 && yomogi == nullptr)
+		{
+			m_spawnCount = 0;
+			m_Timer = 0.0f;
+			m_stageState = 30;
+		}
+		break;
+	}
+
+	case 30: // ヨモギー1 を送って待つ（2回目）
+	{
+		Yomogi* yomogi = FindGO<Yomogi>("Yomogi1");
+		if (yomogi == nullptr && m_spawnCount == 0)
+		{
+			Yomogi* newYomogi = NewGO<Yomogi>(0, "Yomogi1");
+			newYomogi->Init(-223.0f, 223.0f); // Z軸範囲
+			m_spawnCount = 1;
+		}
+		else if (m_spawnCount == 1 && yomogi == nullptr)
+		{
+			m_spawnCount = 0;
+			m_Timer = 0.0f;
+			m_stageState = 31;
+		}
+		break;
+	}
+
+	case 31: // サクラン1 を送る[cite: 3]
+	{
+		Sakuran* sakuran = NewGO<Sakuran>(0, "Sakuran1");
+		sakuran->Init(-223.0f, 223.0f); // Z軸範囲
+
+		m_Timer = 0.0f;
+		m_spawnCount = 0;
+		m_stageState = 32;
+		break;
+	}
+
+	case 32: // 0.8秒待つ[cite: 3]
+	{
+		m_Timer += deltaTime;
+		if (m_Timer >= 0.8f)
+		{
+			m_Timer = 0.0f;
+			m_spawnCount = 0;
+			m_stageState = 33;
+		}
+		break;
+	}
+
+	case 33: // サクラン4 を送る（Scratchの y:-171〜171 → Z軸 -171.0f〜171.0f）[cite: 3, 4]
+	{
+		Sakuran* sakuran4 = NewGO<Sakuran>(0, "Sakuran4");
+		sakuran4->Init(-171.0f, 171.0f);
+
+		m_Timer = 0.0f;
+		m_spawnCount = 0;
+		m_stageState = 34;
+		break;
+	}
+
+	case 34: // ヨモギー4 を送って待つ（Scratchの y:0〜160 → Z軸 0.0f〜160.0f）
+	{
+		Yomogi* yomogi4 = FindGO<Yomogi>("Yomogi4");
+		if (yomogi4 == nullptr && m_spawnCount == 0)
+		{
+			Yomogi* newYomogi = NewGO<Yomogi>(0, "Yomogi4");
+			newYomogi->Init(0.0f, 160.0f);
+			m_spawnCount = 1;
+		}
+		else if (m_spawnCount == 1 && yomogi4 == nullptr)
+		{
+			m_spawnCount = 0;
+			m_Timer = 0.0f;
+			m_stageState = 35;
+		}
+		break;
+	}
+
+	case 35: // 1秒待つ[cite: 3]
+	{
+		m_Timer += deltaTime;
+		if (m_Timer >= 1.0f)
+		{
+			m_Timer = 0.0f;
+			m_spawnCount = 0;
+			m_stageState = 36;
+		}
+		break;
+	}
+	
 
 	default:
 		break;

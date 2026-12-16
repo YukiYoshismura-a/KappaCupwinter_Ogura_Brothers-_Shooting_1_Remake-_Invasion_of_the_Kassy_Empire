@@ -17,10 +17,12 @@ void ReportLiveObjects()
 	fPtr DXGIGetDebugInterface = (fPtr)GetProcAddress(hDll, "DXGIGetDebugInterface");
 
 	DXGIGetDebugInterface(__uuidof(IDXGIDebug), (void**)&pDxgiDebug);
-
+	
+	
 	// 出力。
 	pDxgiDebug->ReportLiveObjects(DXGI_DEBUG_D3D12, DXGI_DEBUG_RLO_DETAIL);
 }
+
 
 ///////////////////////////////////////////////////////////////////
 // ウィンドウプログラムのメイン関数。
@@ -32,7 +34,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	//////////////////////////////////////
 	// ここから初期化を行うコードを記述する。
 	//////////////////////////////////////
-
+	// ライトの色いじれる
+	// いじるときはコメントアウト消す
+	// ディレクショナルライト（0番）の初期設定
+	/*Vector3 lightDir(0.5f, -1.0f, 0.5f);
+	lightDir.Normalize();
+	g_renderingEngine->SetDirectionLight(0, lightDir, Vector3(80.5f, 20.5f, 1.5f));*/
 	//Gameクラスのオブジェクトを作成。
 	NewGO<title>(0, "title");
 	NewGO<Game>(0, "Game");

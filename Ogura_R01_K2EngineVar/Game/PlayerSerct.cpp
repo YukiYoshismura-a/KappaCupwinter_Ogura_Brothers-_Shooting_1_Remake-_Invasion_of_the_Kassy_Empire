@@ -16,7 +16,7 @@
 
 	S_Noruto.Init("Assets/image/Noruto.dds", 724.0f, 1020.0f);
 	//a晩完成したら変える
-	S_Ogurano.Init("Assets/image/Noruto.dds", 724.0f,1020.0f);
+	S_Ogurano.Init("Assets/image/Ogurano.dds", 724.0f,1020.0f);
 
 	S_Noruto.SetPosition(Vector3(-550.0f, 0.0f, 0.0f));
 	S_Ogurano.SetPosition(Vector3(550.0f, 0.0f, 0.0f));

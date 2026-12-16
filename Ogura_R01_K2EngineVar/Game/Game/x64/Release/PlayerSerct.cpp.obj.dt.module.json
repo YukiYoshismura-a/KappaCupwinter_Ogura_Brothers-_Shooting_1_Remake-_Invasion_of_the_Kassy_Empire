@@ -3,7 +3,7 @@
     "revision": 0,
     "rules": [
         {
-            "primary-output": "Game\\x64\\Release\\PlayerSerct.obj",
+            "primary-output": "Game\\x64\\Release\\PlayerSerct.cpp.obj.dt.obj",
             "outputs": [
                 "Game\\x64\\Release\\PlayerSerct.cpp.obj.dt.module.json",
                 "Game\\x64\\Release\\PlayerSerct.cpp.obj.dt.d.json",
